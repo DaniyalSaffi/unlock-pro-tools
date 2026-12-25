@@ -78,6 +78,11 @@ section.bestsellers h2{color:var(--navy);font-size:23px;border-left:6px solid va
 .how h2{color:var(--navy);margin-bottom:12px;font-size:21px}
 .how ol{margin-left:20px;line-height:1.9}
 .note{background:#FFF7DE;border:1px dashed #60738A;border-radius:12px;padding:16px;margin-top:16px;font-size:14.5px;line-height:1.6}
+.bridgebox{background:#FFF7DE;border:1px solid var(--gold);border-radius:12px;padding:16px;margin-top:18px}
+.bridgebox p{font-size:15px;line-height:1.6;margin-bottom:12px}
+.bridgebox .brow{display:flex;gap:10px;flex-wrap:wrap}
+.bridgebox .wa{flex:1;min-width:200px}
+.bridge-ask{flex:1;min-width:200px;display:block;text-align:center;background:#fff;color:var(--navy);font-weight:bold;padding:13px;border-radius:10px;font-size:15px;border:2px solid var(--navy)}
 footer{background:var(--navy);color:#D7E6EA;margin-top:40px;padding:30px 16px 34px;text-align:center;line-height:1.55;font-size:14.5px}
 footer .fname{color:#fff;font-size:21px;font-weight:bold;letter-spacing:.3px}
 footer p{margin:5px 0}
