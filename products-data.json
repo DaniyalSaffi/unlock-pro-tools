@@ -53,9 +53,9 @@
   "tool": "Gemini (Google AI Pro)",
   "package": "Pro - 12 Months",
   "duration": "12 Months",
-  "pkr": "Rs 8,736",
-  "usd": "31.20",
-  "usdt": "31.20",
+  "pkr": "Rs 4,450",
+  "usd": "15.89",
+  "usdt": "15.89",
   "details": "A full Google AI Pro plan for one year.",
   "delivery": "Activation (via WhatsApp)",
   "needs": "Only your email",
@@ -68,8 +68,8 @@
    "12 months duration",
    "Long-term use best for"
   ],
-  "pkr_num": "8736",
-  "cost_pkr": 6988.8,
+  "pkr_num": "4450",
+  "cost_pkr": 3560.0,
   "slug": "gemini-google-ai-pro-pro-12-months"
  },
  {
