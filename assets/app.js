@@ -637,3 +637,36 @@ document.addEventListener('click', function(ev){
     document.body.appendChild(s);
   });
 })();
+
+// Announcement bar (Daniyal, 26 Dec 2026): one current notice for website
+// visitors, shown once per browser session, auto-expires on its end date.
+// Edit ANNOUNCE to post a new notice; set text to '' to switch it off.
+(function(){
+  var ANNOUNCE={id:'gemini-prices-2026-12-25',until:'2027-01-05',
+    text:'Gemini Pro prices updated. 3 Months Rs 1,370, 12 Months Rs 4,450.',
+    linkText:'See Gemini packages',
+    href:'products/gemini-google-ai-pro-pro-3-months-offer-link.html'};
+  try{
+    if(!ANNOUNCE.text) return;
+    if(new Date()>=new Date(ANNOUNCE.until+'T00:00:00+05:00')) return;
+    if(sessionStorage.getItem('upt_announce_'+ANNOUNCE.id)) return;
+  }catch(e){}
+  var root=document.querySelector('main'); if(!root) return;
+  var deep=location.pathname.indexOf('/products/')>=0||location.pathname.indexOf('/blog/')>=0;
+  var bar=document.createElement('div');
+  bar.className='announcebar'; bar.setAttribute('role','region');
+  bar.setAttribute('aria-label','Announcement');
+  var p=document.createElement('p'); p.textContent=ANNOUNCE.text+' ';
+  var a=document.createElement('a');
+  a.href=(deep?'../':'')+ANNOUNCE.href; a.textContent=ANNOUNCE.linkText;
+  p.appendChild(a);
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='announce-close';
+  btn.setAttribute('aria-label','Close announcement'); btn.textContent='\u00D7';
+  btn.addEventListener('click',function(){
+    try{sessionStorage.setItem('upt_announce_'+ANNOUNCE.id,'1');}catch(e){}
+    bar.remove();
+  });
+  bar.appendChild(p); bar.appendChild(btn);
+  root.insertBefore(bar,root.firstChild);
+})();
