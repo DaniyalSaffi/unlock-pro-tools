@@ -262,12 +262,12 @@
       var total = 0;
       for (var i = 0; i < norm.lines.length; i++) total += norm.lines[i].qty;
       var link = document.querySelector('.cartlink');
-      var badge = document.querySelector('.cartbadge');
+      var badges = document.querySelectorAll('.cartbadge');
       if (link) link.setAttribute('aria-label', 'Cart, ' + total + ' items');
-      if (badge) {
-        badge.textContent = String(total);
-        if (total > 0) badge.removeAttribute('hidden');
-        else badge.setAttribute('hidden', '');
+      for (var b = 0; b < badges.length; b++) {
+        badges[b].textContent = String(total);
+        if (total > 0) badges[b].removeAttribute('hidden');
+        else badges[b].setAttribute('hidden', '');
       }
     }
     function showToast(msg){

@@ -186,8 +186,7 @@ if(s){
     if(clr) clr.addEventListener('click',()=>{ s.value=''; applySearch(false); s.focus(); });
     document.querySelectorAll('#noresult [data-cat]').forEach(b=>b.addEventListener('click',()=>{
       s.value=''; applySearch(false);
-      const sec=document.getElementById(b.dataset.cat);
-      if(sec) sec.scrollIntoView();
+      if(window.__openCat) window.__openCat(b.dataset.cat);
     }));
     const sortSel=document.getElementById('sortsel');
     if(sortSel) sortSel.addEventListener('change',()=>{
@@ -669,4 +668,167 @@ document.addEventListener('click', function(ev){
   });
   bar.appendChild(p); bar.appendChild(btn);
   root.insertBefore(bar,root.firstChild);
+})();
+
+// App features (Daniyal, 30 Dec 2026): installable app, share, alerts,
+// bottom navigation state. Everything degrades quietly when unsupported.
+(function(){
+  // Service worker: fast repeat visits + offline opening. Live domain only,
+  // so demo builds on other hosts never register a wrong-scope worker.
+  try{
+    if('serviceWorker' in navigator && location.hostname==='unlockprotools.com'){
+      navigator.serviceWorker.register('/OneSignalSDKWorker.js').catch(function(){});
+    }
+  }catch(e){}
+
+  function toast(msg){
+    var box=document.getElementById('cart-toast');
+    if(!box) return;
+    box.textContent=msg; box.classList.add('show');
+    setTimeout(function(){box.classList.remove('show');},3500);
+  }
+
+  // Install App: native prompt when Chrome offers it, simple steps otherwise.
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e;
+  });
+  function showInstallSteps(){
+    if(document.querySelector('.installmodal')) return;
+    var wrap=document.createElement('div'); wrap.className='installmodal';
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    wrap.innerHTML='<div class="installbox"><h3>📱 Install Unlock Pro Tools</h3>'
+      +(ios
+        ? '<p>1. Tap the Share button in Safari.</p><p>2. Tap "Add to Home Screen".</p><p>3. Tap Add. The app icon will appear on your home screen.</p>'
+        : '<p>1. Open this site in Google Chrome.</p><p>2. Tap the three dots menu.</p><p>3. Tap "Install app" or "Add to Home screen".</p>')
+      +'<button class="appbtn" type="button" data-close-install>Got it</button></div>';
+    wrap.addEventListener('click',function(e){
+      if(e.target===wrap||e.target.hasAttribute('data-close-install')) wrap.remove();
+    });
+    document.body.appendChild(wrap);
+  }
+  document.querySelectorAll('[data-install]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
+        toast('App is already installed on this device.'); return;
+      }
+      if(deferred){
+        deferred.prompt();
+        deferred.userChoice.then(function(){deferred=null;});
+      }else{
+        showInstallSteps();
+      }
+    });
+  });
+
+  // Share App / Share package: native share sheet, copy link as fallback.
+  document.querySelectorAll('[data-share]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var data={title:document.title,
+        text:'Unlock Pro Tools - premium tools and subscriptions, delivered on WhatsApp.',
+        url:location.href};
+      if(navigator.share){
+        navigator.share(data).catch(function(){});
+      }else if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(location.href).then(function(){
+          toast('Link copied. Share it anywhere.');
+        }).catch(function(){ toast(location.href); });
+      }else{
+        toast(location.href);
+      }
+    });
+  });
+
+  // Alerts: open the notification prompt when OneSignal is ready.
+  document.querySelectorAll('[data-alerts]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(window.OneSignalDeferred){
+        window.OneSignalDeferred.push(async function(OneSignal){
+          try{
+            if(OneSignal.Notifications && OneSignal.Notifications.permission){
+              toast('Notifications are already on for this device.');
+            }else if(OneSignal.Slidedown && OneSignal.Slidedown.promptPush){
+              await OneSignal.Slidedown.promptPush();
+            }else{
+              toast('Tap Allow when the notification prompt appears.');
+            }
+          }catch(e){ toast('Tap Allow when the notification prompt appears.'); }
+        });
+      }else{
+        toast('Notifications load on the live website.');
+      }
+    });
+  });
+
+  // Bottom navigation: mark the current section.
+  try{
+    var path=location.pathname;
+    var key='home';
+    if(path.indexOf('cart.html')>=0) key='cart';
+    else if(path.indexOf('/products/')>=0||path.indexOf('/blog/')>=0) key='explore';
+    document.querySelectorAll('.bottomnav [data-bn]').forEach(function(a){
+      if(a.getAttribute('data-bn')===key) a.classList.add('active');
+    });
+  }catch(e){}
+
+  // App home (Daniyal, 30 Dec 2026): tap a category to open only its
+  // products; search still finds everything across all categories.
+  function openCat(id){
+    var sec=document.getElementById(id);
+    if(!sec||!sec.classList.contains('cat')) return false;
+    document.querySelectorAll('section.cat').forEach(function(x){x.classList.remove('open');});
+    sec.classList.add('open');
+    document.body.classList.add('catopen');
+    var name=document.getElementById('catbackname');
+    var h=sec.querySelector('h2');
+    if(name&&h) name.textContent=h.textContent;
+    sec.scrollIntoView({behavior:'smooth'});
+    return true;
+  }
+  window.__openCat=openCat;
+  function closeCat(){
+    document.querySelectorAll('section.cat').forEach(function(x){x.classList.remove('open');});
+    document.body.classList.remove('catopen');
+    var cats=document.getElementById('categories');
+    if(cats) cats.scrollIntoView({behavior:'smooth'});
+  }
+  document.querySelectorAll('.catcard,.cats a').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var href=a.getAttribute('href')||'';
+      if(href.charAt(0)==='#'&&openCat(href.slice(1))) e.preventDefault();
+    });
+  });
+  var backBtn=document.getElementById('catbackbtn');
+  if(backBtn) backBtn.addEventListener('click',closeCat);
+  if(location.hash&&location.hash.length>1){
+    openCat(location.hash.slice(1));
+  }
+
+  // Hero search mirrors the toolbar search.
+  var heroSearch=document.getElementById('herosearch');
+  var mainSearch=document.getElementById('search');
+  function runHeroSearch(){
+    if(!heroSearch||!mainSearch) return;
+    mainSearch.value=heroSearch.value;
+    mainSearch.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  if(heroSearch){
+    heroSearch.addEventListener('input',runHeroSearch);
+    heroSearch.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ e.preventDefault(); runHeroSearch(); heroSearch.blur(); }
+    });
+    var heroBtn=document.getElementById('herosearchbtn');
+    if(heroBtn) heroBtn.addEventListener('click',function(){ runHeroSearch(); heroSearch.blur(); });
+  }
+
+  // Bottom nav Explore focuses search on the home page.
+  document.querySelectorAll('.bottomnav [data-bn="explore"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(document.querySelector('.catgrid')&&mainSearch){
+        e.preventDefault();
+        window.scrollTo({top:0,behavior:'smooth'});
+        setTimeout(function(){ mainSearch.focus(); },350);
+      }
+    });
+  });
 })();
