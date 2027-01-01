@@ -319,3 +319,22 @@ body{padding-bottom:78px}
 .installbox h3{color:#fff;font-size:19px;margin-bottom:10px}
 .installbox p{line-height:1.65;font-size:14.5px;margin-bottom:8px}
 .installbox .appbtn{margin-top:10px}
+
+/* Modern polish pass (Dcod8 reels ideas, Daniyal 1 Jan 2027):
+   custom typography feel, motion, glass header. */
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{letter-spacing:-.02em}
+html{scroll-behavior:smooth}
+header{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card,.catcard,.herostat,.appbtn,.wa,.addcart,.cats a{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover,.catcard:hover{transform:translateY(-4px);border-color:var(--teal2);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.appbtn:hover,.cats a:hover{transform:translateY(-2px)}
+.wa:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,211,102,.28)}
+.hero{background:linear-gradient(120deg,#0A2540,#0D3B4C,#0A2540);background-size:200% 200%}
+@media(prefers-reduced-motion:no-preference){
+.hero{animation:heroshift 14s ease infinite}
+@keyframes heroshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+main section,main .how{animation:fadeup .5s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+::selection{background:var(--teal2);color:#fff}
