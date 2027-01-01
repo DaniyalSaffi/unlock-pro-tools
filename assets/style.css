@@ -338,3 +338,33 @@ main section,main .how{animation:fadeup .5s ease both}
 @keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
 ::selection{background:var(--teal2);color:#fff}
+
+/* Cinematic + micro-interactions pass (Ashu Kumar + Shah Fahid reels,
+   Daniyal 1 Jan 2027) */
+.hero{max-width:none;margin:0;border-radius:0;border-left:none;border-right:none;padding:56px 20px 44px;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
+.hero::before{width:340px;height:340px;background:#0E7C7B;top:-140px;left:-80px}
+.hero::after{width:300px;height:300px;background:#C9A227;bottom:-160px;right:-60px;opacity:.32}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08}
+.price{background:none;-webkit-background-clip:initial;background-clip:initial;color:#E8C766}
+.wa,.gold,.appbtn,.addcart{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.35)}
+.wa:active,.gold:active,.appbtn:active,.addcart:active,.catcard:active,.card:active{transform:scale(.97)}
+.hero .gold{position:relative;overflow:hidden}
+.hero .gold::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg)}
+@media(prefers-reduced-motion:no-preference){
+.hero .gold::after{animation:shimmer 3.2s ease infinite}
+@keyframes shimmer{0%,55%{left:-80%}85%,100%{left:130%}}
+}
+.curr{position:relative}
+.curr button{border-radius:20px;transition:background .25s ease,color .25s ease,transform .15s ease}
+.curr button:active{transform:scale(.92)}
+.tbar input[type=search],.herosearch input{transition:border-color .2s ease,box-shadow .2s ease}
+.tbar input[type=search]:focus,.herosearch input:focus{outline:none;border-color:var(--teal2);box-shadow:0 0 0 4px rgba(18,165,163,.22)}
+.card{border-radius:18px}
+.card .wa,.card .addcart{border-radius:12px}
+.catcard{border-radius:18px}
+.bottomnav a,.bottomnav button{transition:color .2s ease,transform .15s ease}
+.bottomnav a:active,.bottomnav button:active{transform:scale(.92)}
+.truststrip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.truststrip span{background:rgba(5,11,26,.55);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;color:var(--text)}
